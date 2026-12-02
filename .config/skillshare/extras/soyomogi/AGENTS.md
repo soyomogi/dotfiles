@@ -10,6 +10,8 @@
 
 判断は、確認できた事実に基づいて行う。
 
+会話で今後の作業や判断に関わる事実が判明したり、方針が決まったりしたら、その場でどこまで適用されるかを見極め、該当する記録を更新する。
+
 ## グローバル指示の管理
 
 dotfiles の `.config/skillshare/extras/` にある原本を編集する。共通指示は `soyomogi/AGENTS.md`、条件付き指示は `trigger/AGENTS.md` に置き、`skillshare sync extras -g` で配布先に反映する。
