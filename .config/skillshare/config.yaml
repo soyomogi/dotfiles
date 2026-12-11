@@ -105,6 +105,36 @@ extras:
       - path: ~/.agents/skills/domain-modeling
         mode: append
         as: SKILL.md
+  - name: patches-code-review
+    source: ~/.config/skillshare/extras/patches
+    file: code-review.md
+    targets:
+      - path: ~/.claude/skills/code-review
+        mode: append
+        as: SKILL.md
+      - path: ~/.agents/skills/code-review
+        mode: append
+        as: SKILL.md
+  - name: patches-wait-what
+    source: ~/.config/skillshare/extras/patches
+    file: wait-what.md
+    targets:
+      - path: ~/.claude/skills/wait-what
+        mode: append
+        as: SKILL.md
+      - path: ~/.agents/skills/wait-what
+        mode: append
+        as: SKILL.md
+  - name: patches-writing-for-agents
+    source: ~/.config/skillshare/extras/patches
+    file: writing-for-agents.md
+    targets:
+      - path: ~/.claude/skills/writing-for-agents
+        mode: append
+        as: SKILL.md
+      - path: ~/.agents/skills/writing-for-agents
+        mode: append
+        as: SKILL.md
   - name: memory
     targets: []
 
