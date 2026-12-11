@@ -115,16 +115,19 @@ extras:
       - path: ~/.agents/skills/wait-what
         mode: append
         as: SKILL.md
-  - name: patches-writing-for-agents
-    source: ~/.config/skillshare/extras/patches
+  - name: writing-for-agents
+    source: ~/.config/skillshare/extras/trigger
     file: writing-for-agents.md
     targets:
-      - path: ~/.claude/skills/writing-for-agents
+      - path: ~/.claude
         mode: append
-        as: SKILL.md
-      - path: ~/.agents/skills/writing-for-agents
+        as: CLAUDE.md
+      - path: ~/.codex
         mode: append
-        as: SKILL.md
+        as: AGENTS.md
+      - path: ~/.agents
+        mode: append
+        as: AGENTS.md
   - name: memory
     targets: []
 
