@@ -98,6 +98,8 @@ foreach ($name in @('soyomogi', 'trigger', 'patches')) {
     Copy-Item -LiteralPath (Join-Path "$shared\extras" $name) -Destination "$root\extras" -Recurse -Force
 }
 $config = Join-Path $root 'config.yaml'
+$authoringSource = Join-Path $root 'extras\trigger'
+$instructionTargets = @("$env:USERPROFILE\.codex", "$env:USERPROFILE\.agents")
 if (!(Test-Path -LiteralPath $config)) {
     Write-Json $config ([ordered]@{
         sources = @{ skills=$live; agents="$root\agents"; extras="$root\extras" }
@@ -109,6 +111,9 @@ if (!(Test-Path -LiteralPath $config)) {
             )}
             @{name='trigger'; file='AGENTS.md'; targets=@(
                 @{path="$env:USERPROFILE\.codex"; mode='append'}, @{path="$env:USERPROFILE\.agents"; mode='append'}
+            )}
+            @{name='writing-for-agents'; source=$authoringSource; file='writing-for-agents.md'; targets=@(
+                $instructionTargets | ForEach-Object { @{path=$_; mode='append'; as='AGENTS.md'} }
             )}
             @{name='patches'; targets=@(
                 @{path="$env:USERPROFILE\.agents\patches"; mode='copy'}
@@ -182,7 +187,6 @@ if ($Install) {
         $extras = ((Invoke-Skillshare extras list --json -g) -join "`n") | ConvertFrom-Json
         $personal = $extras | Where-Object { $_.name -eq 'soyomogi' -and $_.file -eq 'AGENTS.md' }
         if ($personal -and !($extras | Where-Object { $_.name -eq 'trigger' })) {
-            $instructionTargets = @("$env:USERPROFILE\.codex", "$env:USERPROFILE\.agents")
             foreach ($target in $personal.targets) {
                 if ($target.path -in $instructionTargets -and $target.mode -ne 'prepend') {
                     Invoke-Skillshare extras soyomogi --target $target.path --mode prepend -g
@@ -196,6 +200,17 @@ if ($Install) {
         }
         if (!($extras | Where-Object { $_.name -eq 'patches' })) {
             Invoke-Skillshare extras init patches --target "$env:USERPROFILE\.agents\patches" --mode copy --no-tui -g
+        }
+        $authoring = $extras | Where-Object { $_.name -in @('writing-for-agents', 'writing-for-agents-claude') }
+        $authoringArgs = @('--source', $authoringSource, '--file', 'writing-for-agents.md', '--mode', 'append', '--no-tui', '-g')
+        if (!($authoring | Where-Object { $_.name -eq 'writing-for-agents' })) {
+            $agentsArgs = @('--as', 'AGENTS.md')
+            foreach ($target in $instructionTargets) { $agentsArgs += @('--target', $target) }
+            Invoke-Skillshare extras init writing-for-agents @authoringArgs @agentsArgs
+        }
+        $claude = $targets.targets | Where-Object { $_.name -eq 'claude' -and $_.skillsEnabled }
+        if ($claude -and !($authoring.targets | Where-Object { $_.as -eq 'CLAUDE.md' })) {
+            Invoke-Skillshare extras init writing-for-agents-claude @authoringArgs --target "$env:USERPROFILE\.claude" --as CLAUDE.md
         }
         Invoke-Skillshare sync extras -g
     } finally {

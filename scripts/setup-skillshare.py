@@ -146,6 +146,13 @@ def setup_wsl(home, windows_root):
             "targets": {"universal": {"skills": {
                 "path": str(home / ".agents/skills"), "target_naming": "standard",
             }}},
+            "extras": [{
+                "name": "writing-for-agents",
+                "source": str(windows_root / "extras/trigger"),
+                "file": "writing-for-agents.md",
+                "targets": [{"path": str(home / directory), "mode": "append", "as": "AGENTS.md"}
+                            for directory in (".codex", ".agents")],
+            }],
             "ignore": [".DS_Store", ".git/", "__pycache__/"],
             "audit": {"block_threshold": "CRITICAL"},
         }, indent=2) + "\n")
@@ -170,7 +177,27 @@ def setup_windows_from_wsl(repo, home, restore):
     windows_root = Path(subprocess.check_output(["wslpath", "-u", native_root], text=True).strip())
     setup_wsl(home, windows_root)
     if restore:
-        sync_skills()
+        targets = sync_skills()
+        sync_wsl_authoring(home, windows_root, targets)
+
+
+def sync_wsl_authoring(home, windows_root, targets):
+    extras = json.loads(subprocess.check_output(
+        ["skillshare", "extras", "list", "--json", "-g"], text=True))
+    authoring = [extra for extra in extras
+                 if extra["name"] in ("writing-for-agents", "writing-for-agents-claude")]
+    options = ["--source", str(windows_root / "extras/trigger"), "--file", "writing-for-agents.md",
+               "--mode", "append", "--no-tui", "-g"]
+    if not any(extra["name"] == "writing-for-agents" for extra in authoring):
+        subprocess.run(["skillshare", "extras", "init", "writing-for-agents", *options,
+                        "--as", "AGENTS.md", "--target", str(home / ".codex"),
+                        "--target", str(home / ".agents")], check=True)
+    if (any(target["name"] == "claude" and target["skillsEnabled"] for target in targets)
+            and not any(target.get("as") == "CLAUDE.md"
+                        for extra in authoring for target in (extra.get("targets") or []))):
+        subprocess.run(["skillshare", "extras", "init", "writing-for-agents-claude", *options,
+                        "--as", "CLAUDE.md", "--target", str(home / ".claude")], check=True)
+    subprocess.run(["skillshare", "sync", "extras", "-g"], check=True)
 
 
 def link_local_skills(home):
@@ -200,10 +227,12 @@ def link_local_skills(home):
 
 def sync_skills():
     settings = subprocess.check_output(["skillshare", "target", "list", "--json", "-g"], text=True)
-    for target in json.loads(settings)["targets"]:
+    targets = json.loads(settings)["targets"]
+    for target in targets:
         if target["skillsEnabled"] and target["mode"] != "copy":
             subprocess.run(["skillshare", "target", target["name"], "--mode", "copy", "-g"], check=True)
     subprocess.run(["skillshare", "sync", "-g"], check=True)
+    return targets
 
 
 def install_and_sync(repo, home):

@@ -45,16 +45,6 @@ extras:
       - path: ~/.agents/skills/skill-audit
         mode: append
         as: SKILL.md
-  - name: patches-skill-authoring
-    source: ~/.config/skillshare/extras/patches
-    file: skill-authoring.md
-    targets:
-      - path: ~/.claude/skills/skill-authoring
-        mode: append
-        as: SKILL.md
-      - path: ~/.agents/skills/skill-authoring
-        mode: append
-        as: SKILL.md
   - name: patches-grilling
     source: ~/.config/skillshare/extras/patches
     file: grilling.md
@@ -105,6 +95,39 @@ extras:
       - path: ~/.agents/skills/domain-modeling
         mode: append
         as: SKILL.md
+  - name: patches-code-review
+    source: ~/.config/skillshare/extras/patches
+    file: code-review.md
+    targets:
+      - path: ~/.claude/skills/code-review
+        mode: append
+        as: SKILL.md
+      - path: ~/.agents/skills/code-review
+        mode: append
+        as: SKILL.md
+  - name: patches-wait-what
+    source: ~/.config/skillshare/extras/patches
+    file: wait-what.md
+    targets:
+      - path: ~/.claude/skills/wait-what
+        mode: append
+        as: SKILL.md
+      - path: ~/.agents/skills/wait-what
+        mode: append
+        as: SKILL.md
+  - name: writing-for-agents
+    source: ~/.config/skillshare/extras/trigger
+    file: writing-for-agents.md
+    targets:
+      - path: ~/.claude
+        mode: append
+        as: CLAUDE.md
+      - path: ~/.codex
+        mode: append
+        as: AGENTS.md
+      - path: ~/.agents
+        mode: append
+        as: AGENTS.md
   - name: memory
     targets: []
 
