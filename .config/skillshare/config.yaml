@@ -128,6 +128,19 @@ extras:
       - path: ~/.agents
         mode: append
         as: AGENTS.md
+  - name: pr
+    source: ~/.config/skillshare/extras/trigger
+    file: pr.md
+    targets:
+      - path: ~/.claude
+        mode: append
+        as: CLAUDE.md
+      - path: ~/.codex
+        mode: append
+        as: AGENTS.md
+      - path: ~/.agents
+        mode: append
+        as: AGENTS.md
   - name: memory
     targets: []
 
